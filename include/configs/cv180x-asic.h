@@ -350,6 +350,12 @@
 
 #endif /* CONFIG_USE_DEFAULT_ENV */
 
+/* A board may replace the boot command from its cvipart.h */
+#ifdef CVI_BOARD_BOOTCOMMAND
+#undef CONFIG_BOOTCOMMAND
+#define CONFIG_BOOTCOMMAND CVI_BOARD_BOOTCOMMAND
+#endif
+
 #define CVI_SPL_BOOTAGRS \
 	PARTS " "  \
 	ROOTARGS " " \
