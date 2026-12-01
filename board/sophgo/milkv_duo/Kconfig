@@ -21,6 +21,15 @@ config ENV_SIZE
 config ENV_SECT_SIZE
 	default 0x40000
 
+config MILKV_DUO_PINMUX
+	bool "Set the pin functions of the board's header"
+	default y
+	help
+	  Set the pin multiplexing of the Milk-V Duo's pin header and camera
+	  connector (UART4, SPI2, I2C0, I2C1, PWM5/6, GPIOs, camera clock)
+	  the way Sophgo's U-Boot does. Needed for Sophgo's kernel, which has
+	  no pin controller driver.
+
 config BOARD_SPECIFIC_OPTIONS
 	def_bool y
 	select SOPHGO_CV1800B
