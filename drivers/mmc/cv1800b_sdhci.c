@@ -8,11 +8,16 @@
 #include <sdhci.h>
 #include <linux/delay.h>
 
+#define SDHCI_VENDOR_MSHC_CTRL  0x200
 #define SDHCI_PHY_TX_RX_DLY  0x240
+#define SDHCI_PHY_CONFIG     0x24c
 #define MMC_MAX_CLOCK        375000000
 #define TUNE_MAX_PHCODE      128
 
+#define MSHC_CTRL_LATANCY_1T  BIT(1)
 #define PHY_TX_SRC_INVERT  BIT(8)
+#define PHY_TX_DLY_DEFAULT  (BIT(24) | PHY_TX_SRC_INVERT)
+#define PHY_CONFIG_TX_BYPASS  BIT(0)
 
 struct cv1800b_sdhci_plat {
 	struct mmc_config cfg;
@@ -64,7 +69,28 @@ static int cv1800b_execute_tuning(struct mmc *mmc, u8 opcode)
 }
 #endif
 
+/*
+ * The PHY comes out of reset with no transmit delay, and with that
+ * setting reads work but block writes fail. Apply the default/high-speed
+ * values the Linux driver (sdhci-of-dwcmshc, cv18xx) uses. Faster modes
+ * set the delay through tuning.
+ */
+static int cv1800b_set_ios_post(struct sdhci_host *host)
+{
+	if (host->mmc->clock > 50000000)
+		return 0;
+
+	sdhci_writel(host, sdhci_readl(host, SDHCI_VENDOR_MSHC_CTRL) |
+		     MSHC_CTRL_LATANCY_1T, SDHCI_VENDOR_MSHC_CTRL);
+	sdhci_writel(host, sdhci_readl(host, SDHCI_PHY_CONFIG) |
+		     PHY_CONFIG_TX_BYPASS, SDHCI_PHY_CONFIG);
+	sdhci_writel(host, PHY_TX_DLY_DEFAULT, SDHCI_PHY_TX_RX_DLY);
+
+	return 0;
+}
+
 const struct sdhci_ops cv1800b_sdhci_sd_ops = {
+	.set_ios_post = cv1800b_set_ios_post,
 #if CONFIG_IS_ENABLED(MMC_SUPPORTS_TUNING)
 	.platform_execute_tuning = cv1800b_execute_tuning,
 #endif
