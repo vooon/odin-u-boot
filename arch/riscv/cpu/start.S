@@ -39,6 +39,23 @@ secondary_harts_relocation_error:
 .section .text
 .globl _start
 _start:
+#if defined(CONFIG_SOPHGO_FSBL_HEADER) && !defined(CONFIG_XPL_BUILD)
+	/*
+	 * struct loader_2nd_header of Sophgo's first-stage loader, 32 bytes.
+	 * The loader enters either at the start or right after the header.
+	 */
+	.option push
+	.option norvc
+	j	1f			/* jump0 */
+	.option pop
+	.word	0x33334c42		/* magic "BL33" */
+	.word	0			/* cksum, set when fip.bin is packed */
+	.word	0			/* size, set when fip.bin is packed */
+	.quad	CONFIG_TEXT_BASE	/* runaddr */
+	.word	0			/* reserved1 */
+	.word	0			/* reserved2 */
+1:
+#endif
 #if CONFIG_IS_ENABLED(RISCV_MMODE)
 	csrr	a0, CSR_MHARTID
 #endif

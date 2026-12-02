@@ -11,3 +11,14 @@ config SOPHGO_CV1800B
 	imply CPU_RISCV
 	imply RISCV_TIMER
 	imply CMD_CPU
+
+config SOPHGO_FSBL_HEADER
+	bool "Start the image with the header Sophgo's first-stage loader expects"
+	depends on SOPHGO_CV1800B && !SPL
+	default y
+	help
+	  Sophgo's first-stage loader (FSBL, the BL2 inside fip.bin) and the
+	  tool that packs fip.bin take U-Boot as "BL33" and require a 32 byte
+	  header at its start: a jump over the header, the magic "BL33", a
+	  checksum and the size (both filled in by the packing tool), and the
+	  address to run at. Without it the packing tool refuses the image.
