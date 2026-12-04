@@ -15,14 +15,16 @@
 #define PINMUX_FUNC_MASK	0x7
 
 /*
- * Pin functions of the Milk-V Duo's header and camera connector, as
- * Sophgo's U-Boot sets them for this board. Sophgo's kernel has no pin
+ * Pin functions of the boards' headers and camera connectors, as
+ * Sophgo's U-Boot sets them. Sophgo's kernel has no pin
  * controller driver and relies on the boot loader for this.
  */
-static const struct {
+struct pinmux_entry {
 	u16 offset;
 	u8 func;
-} milkv_duo_pinmux[] = {
+};
+
+static const struct pinmux_entry milkv_duo_pinmux[] = {
 	{ 0x088, 1 },	/* SD1_GPIO0: UART4_RX */
 	{ 0x084, 1 },	/* SD1_GPIO1: UART4_TX */
 	{ 0x0a8, 3 },	/* ADC1: XGPIOB_3 */
@@ -50,19 +52,52 @@ static const struct {
 	{ 0x08c, 1 },	/* SD1_D3: SPI2_CS_X */
 };
 
-static void milkv_duo_pinmux_init(void)
+/* The same for the Milk-V Duo 256M (SG2002). */
+static const struct pinmux_entry milkv_duo_256m_pinmux[] = {
+	{ 0x1ac, 4 },	/* PAD_MIPI_TXM1: IIC2_SDA (camera) */
+	{ 0x1b0, 4 },	/* PAD_MIPI_TXP1: IIC2_SCL (camera) */
+	{ 0x1b8, 4 },	/* PAD_MIPI_TXP0: CAM_MCLK0 */
+	{ 0x1a8, 3 },	/* PAD_MIPI_TXP2: XGPIOC_17 (camera reset) */
+	{ 0x070, 1 },	/* IIC0_SCL: UART1_TX */
+	{ 0x074, 1 },	/* IIC0_SDA: UART1_RX */
+	{ 0x064, 2 },	/* JTAG_CPU_TMS: PWM_7 */
+	{ 0x068, 2 },	/* JTAG_CPU_TCK: PWM_6 */
+	{ 0x0d4, 1 },	/* SD1_D2: IIC1_SCL */
+	{ 0x0d8, 1 },	/* SD1_D1: IIC1_SDA */
+	{ 0x0e4, 1 },	/* SD1_CLK: SPI2_SCK */
+	{ 0x0e0, 1 },	/* SD1_CMD: SPI2_SDO */
+	{ 0x0dc, 1 },	/* SD1_D0: SPI2_SDI */
+	{ 0x0d0, 1 },	/* SD1_D3: SPI2_CS_X */
+	{ 0x038, 3 },	/* SD0_PWR_EN: XGPIOA_14 */
+	{ 0x03c, 3 },	/* SPK_EN: XGPIOA_15 */
+	{ 0x05c, 3 },	/* EMMC_CMD: XGPIOA_23 */
+	{ 0x060, 3 },	/* EMMC_DAT1: XGPIOA_24 */
+	{ 0x050, 3 },	/* EMMC_CLK: XGPIOA_22 */
+	{ 0x054, 3 },	/* EMMC_DAT0: XGPIOA_25 */
+	{ 0x058, 3 },	/* EMMC_DAT3: XGPIOA_27 */
+	{ 0x04c, 3 },	/* EMMC_DAT2: XGPIOA_26 */
+	{ 0x088, 3 },	/* PWR_SEQ2: PWR_GPIO_4 */
+	{ 0x0ac, 0 },	/* PWR_GPIO2: PWR_GPIO_2 (LED) */
+	{ 0x0f8, 3 },	/* ADC1: XGPIOB_3 */
+	{ 0x108, 3 },	/* USB_VBUS_DET: XGPIOB_6 */
+};
+
+static void pinmux_init(const struct pinmux_entry *table, int count)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(milkv_duo_pinmux); i++)
-		clrsetbits_le32((void *)(PINMUX_BASE + milkv_duo_pinmux[i].offset),
-				PINMUX_FUNC_MASK, milkv_duo_pinmux[i].func);
+	for (i = 0; i < count; i++)
+		clrsetbits_le32((void *)(PINMUX_BASE + table[i].offset),
+				PINMUX_FUNC_MASK, table[i].func);
 }
 
 int board_init(void)
 {
 	if (IS_ENABLED(CONFIG_MILKV_DUO_PINMUX))
-		milkv_duo_pinmux_init();
+		pinmux_init(milkv_duo_pinmux, ARRAY_SIZE(milkv_duo_pinmux));
+	if (IS_ENABLED(CONFIG_MILKV_DUO_256M_PINMUX))
+		pinmux_init(milkv_duo_256m_pinmux,
+			    ARRAY_SIZE(milkv_duo_256m_pinmux));
 
 	if (IS_ENABLED(CONFIG_SYSRESET_CV1800B))
 		device_bind_driver(gd->dm_root, "cv1800b_sysreset", "sysreset", NULL);
