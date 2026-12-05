@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: GPL-2.0+
+
+if ARCH_SOPHGO
+
+choice
+	prompt "Sophgo board"
+
+config TARGET_MILKV_DUO_256M_A53
+	bool "Milk-V Duo 256M (SG2002), Cortex-A53 mode"
+
+endchoice
+
+config SYS_SOC
+	default "sophgo"
+
+config SYS_VENDOR
+	default "sophgo"
+
+config SYS_BOARD
+	default "milkv_duo_256m" if TARGET_MILKV_DUO_256M_A53
+
+config SYS_CONFIG_NAME
+	default "milkv_duo_256m" if TARGET_MILKV_DUO_256M_A53
+
+config TEXT_BASE
+	default 0x80200000
+
+config SOPHGO_FSBL_HEADER
+	bool "Start the image with the header Sophgo's first-stage loader expects"
+	default y
+	help
+	  Sophgo's first-stage loader (FSBL, the BL2 inside fip.bin) and the
+	  tool that packs fip.bin take U-Boot as "BL33" and require a 32 byte
+	  header at its start: a jump over the header, the magic "BL33", a
+	  checksum and the size (both filled in by the packing tool), and the
+	  address to run at. Without it the packing tool refuses the image.
+
+config MILKV_DUO_256M_PINMUX
+	bool "Set the pin functions of the board's header"
+	depends on TARGET_MILKV_DUO_256M_A53
+	default y
+	help
+	  Set the pin multiplexing of the Milk-V Duo 256M's pin header and
+	  camera connector the way Sophgo's U-Boot does. Needed for Sophgo's
+	  kernel, which has no pin controller driver.
+
+endif
