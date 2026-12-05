@@ -5,11 +5,14 @@
 
 #include <dm/lists.h>
 
+#include <asm/global_data.h>
 #include <asm/io.h>
 #include <linux/kernel.h>
 #include <linux/types.h>
 
 #include "../common/ethernet.h"
+
+DECLARE_GLOBAL_DATA_PTR;
 
 #define PINMUX_BASE		0x03001000
 #define PINMUX_FUNC_MASK	0x7
@@ -87,7 +90,7 @@ static void pinmux_init(const struct pinmux_entry *table, int count)
 	int i;
 
 	for (i = 0; i < count; i++)
-		clrsetbits_le32((void *)(PINMUX_BASE + table[i].offset),
+		clrsetbits_le32((void *)(uintptr_t)(PINMUX_BASE + table[i].offset),
 				PINMUX_FUNC_MASK, table[i].func);
 }
 
