@@ -1096,6 +1096,23 @@ config ARCH_OWL
 	select ENV_RELOC_GD_ENV_ADDR
 	imply CMD_DM
 
+config ARCH_SOPHGO
+	bool "Sophgo SG2000/SG2002 (Cortex-A53)"
+	select ARM64
+	select DM
+	select DM_SERIAL
+	select OF_CONTROL
+	select CLK
+	select ENABLE_ARM_SOC_BOOT0_HOOK
+	select ARM_PSCI_FW
+	imply SYSRESET
+	imply SYSRESET_PSCI
+	imply CMD_DM
+	help
+	  Support for the Cortex-A53 core of Sophgo's SG2000 and SG2002.
+	  The same chips also have a T-Head C906 RISC-V core, selected by a
+	  strap pin; that one is supported under arch/riscv.
+
 config ARCH_QEMU
 	bool "QEMU Virtual Platform"
 	select DM
@@ -2364,6 +2381,8 @@ source "arch/arm/mach-omap2/Kconfig"
 source "arch/arm/cpu/armv8/fsl-layerscape/Kconfig"
 
 source "arch/arm/mach-owl/Kconfig"
+
+source "arch/arm/mach-sophgo/Kconfig"
 
 source "arch/arm/mach-renesas/Kconfig"
 
