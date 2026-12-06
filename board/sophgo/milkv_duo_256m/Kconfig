@@ -28,7 +28,7 @@ config MILKV_DUO_256M_PINMUX
 	default y
 	help
 	  Set the pin multiplexing of the Milk-V Duo 256M's pin header and
-	  camera connector (UART1, SPI2, I2C1, I2C2, PWM6/7, GPIOs, camera
+	  camera connector (UART1, UART2, SPI2, I2C2, PWM6, GPIOs, camera
 	  clock) the way Sophgo's U-Boot does. Needed for Sophgo's kernel,
 	  which has no pin controller driver.
 

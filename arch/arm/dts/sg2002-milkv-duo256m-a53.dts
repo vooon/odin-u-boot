@@ -2,6 +2,10 @@
 /*
  * Milk-V Duo 256M (Sophgo SG2002) started on its Cortex-A53 core.
  * Only what U-Boot uses: console, SD card, clocks.
+ *
+ * The console is UART2 on header pins 6 (TX) and 7 (RX). UART0, the
+ * chip's usual console, is given to the control receiver, which would
+ * stop the boot countdown with the bytes it sends.
  */
 
 /dts-v1/;
@@ -17,7 +21,7 @@
 	#size-cells = <1>;
 
 	aliases {
-		serial0 = &uart0;
+		serial0 = &uart2;
 	};
 
 	chosen {
@@ -84,11 +88,11 @@
 			#clock-cells = <1>;
 		};
 
-		uart0: serial@4140000 {
+		uart2: serial@4160000 {
 			compatible = "snps,dw-apb-uart";
-			reg = <0x04140000 0x100>;
-			interrupts = <GIC_SPI 28 IRQ_TYPE_LEVEL_HIGH>;
-			clocks = <&clk CLK_UART0>, <&clk CLK_APB_UART0>;
+			reg = <0x04160000 0x100>;
+			interrupts = <GIC_SPI 30 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&clk CLK_UART2>, <&clk CLK_APB_UART2>;
 			clock-names = "baudclk", "apb_pclk";
 			reg-shift = <2>;
 			reg-io-width = <4>;
