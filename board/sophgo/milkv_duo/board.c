@@ -63,10 +63,10 @@ static const struct pinmux_entry milkv_duo_256m_pinmux[] = {
 	{ 0x1a8, 3 },	/* PAD_MIPI_TXP2: XGPIOC_17 (camera reset) */
 	{ 0x070, 1 },	/* IIC0_SCL: UART1_TX */
 	{ 0x074, 1 },	/* IIC0_SDA: UART1_RX */
-	{ 0x064, 2 },	/* JTAG_CPU_TMS: PWM_7 */
+	{ 0x064, 3 },	/* JTAG_CPU_TMS: XGPIOA_19 */
 	{ 0x068, 2 },	/* JTAG_CPU_TCK: PWM_6 */
-	{ 0x0d4, 1 },	/* SD1_D2: IIC1_SCL */
-	{ 0x0d8, 1 },	/* SD1_D1: IIC1_SDA */
+	{ 0x0d4, 2 },	/* SD1_D2: UART2_TX (console) */
+	{ 0x0d8, 2 },	/* SD1_D1: UART2_RX (console) */
 	{ 0x0e4, 1 },	/* SD1_CLK: SPI2_SCK */
 	{ 0x0e0, 1 },	/* SD1_CMD: SPI2_SDO */
 	{ 0x0dc, 1 },	/* SD1_D0: SPI2_SDI */
@@ -94,11 +94,24 @@ static void pinmux_init(const struct pinmux_entry *table, int count)
 				PINMUX_FUNC_MASK, table[i].func);
 }
 
+#if IS_ENABLED(CONFIG_BOARD_EARLY_INIT_F)
+/* Before the console starts: on the Duo 256M it is on header pins. */
+int board_early_init_f(void)
+{
+	if (IS_ENABLED(CONFIG_MILKV_DUO_256M_PINMUX))
+		pinmux_init(milkv_duo_256m_pinmux,
+			    ARRAY_SIZE(milkv_duo_256m_pinmux));
+
+	return 0;
+}
+#endif
+
 int board_init(void)
 {
 	if (IS_ENABLED(CONFIG_MILKV_DUO_PINMUX))
 		pinmux_init(milkv_duo_pinmux, ARRAY_SIZE(milkv_duo_pinmux));
-	if (IS_ENABLED(CONFIG_MILKV_DUO_256M_PINMUX))
+	if (IS_ENABLED(CONFIG_MILKV_DUO_256M_PINMUX) &&
+	    !IS_ENABLED(CONFIG_BOARD_EARLY_INIT_F))
 		pinmux_init(milkv_duo_256m_pinmux,
 			    ARRAY_SIZE(milkv_duo_256m_pinmux));
 
