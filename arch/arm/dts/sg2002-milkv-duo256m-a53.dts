@@ -42,7 +42,13 @@
 
 	memory@80000000 {
 		device_type = "memory";
-		reg = <0x80000000 0x10000000>;
+		/*
+		 * 256 MiB fitted; the top 2 MiB belong to the small core
+		 * (CVIMMAP_FREERTOS_ADDR in the board's memory map). U-Boot
+		 * relocates to the top of what is listed here, so the region
+		 * is left out: U-Boot loads the small core's image into it.
+		 */
+		reg = <0x80000000 0x0fe00000>;
 	};
 
 	psci {
