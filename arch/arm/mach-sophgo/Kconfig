@@ -45,4 +45,27 @@ config MILKV_DUO_256M_PINMUX
 	  camera connector the way Sophgo's U-Boot does. Needed for Sophgo's
 	  kernel, which has no pin controller driver.
 
+config CMD_RTCORE
+	bool "rtcore: start the real-time core from a FIT image"
+	depends on TARGET_MILKV_DUO_256M_A53 && FIT
+	help
+	  Adds the command "rtcore start <addr> [<image>]" for the small
+	  C906 core: it checks the hash of a firmware image in a FIT,
+	  copies the image to the core's memory, clears the mailbox message slots and releases the
+	  core's reset. The first-stage loader must have set the core's
+	  start address to RTCORE_MEM_BASE.
+
+config RTCORE_MEM_BASE
+	hex "Start of the real-time core's memory"
+	depends on CMD_RTCORE
+	default 0x8fe00000
+	help
+	  Where the real-time core's firmware is loaded and started. U-Boot's
+	  own memory must end below it.
+
+config RTCORE_MEM_SIZE
+	hex "Size of the real-time core's memory"
+	depends on CMD_RTCORE
+	default 0x200000
+
 endif
